@@ -1,0 +1,43 @@
+# README — E‑Agle Formula Student Driverless — Perception
+
+This repository contains an experimental perception pipeline for the Formula Student Driverless task. So far, **Level 1** and **Level 2** are implemented using LiDAR (PCL). The code is written in modern C++ and uses the Point Cloud Library (PCL) for loading, preprocessing, clustering and visualization of `cones.pcd`.
+
+## What has been implemented
+
+
+### Level 1 - Load & Display
+
+* The point cloud `cones.pcd` is loaded with `pcl::io::loadPCDFile` into a `pcl::PointCloud<pcl::PointXYZRGB>::Ptr`.
+* A simple PCL visualizer (`pcl::visualization::PCLVisualizer`) shows the cloud with a coordinate frame and configurable point size.
+* The code optionally normalizes point colors to provide a neutral visualization base.
+
+
+### Level 2 - Cone Detection (preprocessing + clustering)
+
+Implemented pipeline (order):
+
+1. **NaN removal** using `pcl::removeNaNFromPointCloud`.
+2. **Iterative plane removal** with RANSAC (`pcl::SACSegmentation`) and `ExtractIndices` to strip large planar surfaces (e.g., ground or walls), leaving non-planar points likely to be objects/cones.
+3. **Statistical Outlier Removal** (`pcl::StatisticalOutlierRemoval`) to reduce residual noise.
+4. **KD-Tree + Euclidean Clustering** (`pcl::search::KdTree` + `pcl::EuclideanClusterExtraction`) to segment the remaining points into clusters; each cluster typically corresponds to an individual cone or object.
+5. **Random color assignment** per cluster for easy visual differentiation in the viewer.
+
+Console output includes number of loaded points, points after NaN removal, removed outliers, and number of clusters detected.
+
+
+### Level 3 - Cone classification
+
+This level extends Level 2 by introducing **cone classification** using geometric model fitting.
+
+**New Implementations:**
+
+* **Synthetic cone model generation:** a 3D cone point cloud is programmatically created using `createCone()` and voxelized for uniform density.
+* **Ground plane detection:** the RANSAC plane segmentation now stores the coefficients of the floor plane to estimate each cluster’s height above ground: this allows to discard clusters that are too high wrt the groung.
+* **Cone validation with ICP:**
+
+  * Each detected cluster is aligned with the cone model using **Iterative Closest Point (ICP)**.
+  * If ICP converges and the **fitness score** is below a threshold (≈0.0035), the cluster is classified as a cone.
+* **Visualization update:** classified cones are colored **red** in the point cloud for easy identification.
+
+**Key result:**
+The pipeline now distinguishes cone-like clusters from generic obstacles by verifying geometric similarity with a reference cone model.
