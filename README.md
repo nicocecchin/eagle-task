@@ -1,4 +1,4 @@
-# README — E‑Agle Formula Student Driverless — Perception
+# E‑Agle Formula Student Driverless Perception Task
 
 This repository contains an experimental perception pipeline for the Formula Student Driverless task. So far, **Level 1** and **Level 2** are implemented using LiDAR (PCL). The code is written in modern C++ and uses the Point Cloud Library (PCL) for loading, preprocessing, clustering and visualization of `cones.pcd`.
 
@@ -11,6 +11,8 @@ This repository contains an experimental perception pipeline for the Formula Stu
 * A simple PCL visualizer (`pcl::visualization::PCLVisualizer`) shows the cloud with a coordinate frame and configurable point size.
 * The code optionally normalizes point colors to provide a neutral visualization base.
 
+![Level 1 result](docs/level1.png)
+
 
 ### Level 2 - Cone Detection (preprocessing + clustering)
 
@@ -22,7 +24,7 @@ Implemented pipeline (order):
 4. **KD-Tree + Euclidean Clustering** (`pcl::search::KdTree` + `pcl::EuclideanClusterExtraction`) to segment the remaining points into clusters; each cluster typically corresponds to an individual cone or object.
 5. **Random color assignment** per cluster for easy visual differentiation in the viewer.
 
-Console output includes number of loaded points, points after NaN removal, removed outliers, and number of clusters detected.
+![Level 2 result](docs/level2.png)
 
 
 ### Level 3 - Cone classification
@@ -41,3 +43,19 @@ This level extends Level 2 by introducing **cone classification** using geometri
 
 **Key result:**
 The pipeline now distinguishes cone-like clusters from generic obstacles by verifying geometric similarity with a reference cone model.
+
+![Level 3 result](docs/level3.png)
+
+
+### Level 4 - Track lines extraction
+
+This level extends level 3 by adding **track lines extraction** using **RANSAC**
+
+**New Implementations:**
+* **RANSAC to find one side of the track**: using again the RANSAC algorithm, the cloud containing the cones centroids can be split, indentifying the two sides of the track.
+* **Ordering the cones and show lines**: through nearest neighbor algorithm the cones in each side are ordered starting from the closest to the origin, then a set of lines are shown from one centroid to another.
+
+**Key result:**
+The pipeline now detects the sides of the tracks and shows the track borders.
+
+![Level 4 result](docs/level4.png)
