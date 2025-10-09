@@ -81,4 +81,16 @@ This level implements **visual odometry** to estimate the transformation between
 
 **Key result:**
 The pipeline now estimates frame-to-frame transformations, enabling tracking of the vehicle's movement through the environment.
+
+This was the final result for the task:
+
+```
+ICP has converged, score: 1.20885
+Transformation matrix:
+   0.999994 -0.00142365  0.00294651  0.00183095
+ 0.00142087    0.999999 0.000907195  -0.0109694
+-0.00294773 -0.00090296    0.999995   0.0134926
+          0           0           0           1
+```
+
 ![Level 5 result](docs/level5.png)
