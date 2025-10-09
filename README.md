@@ -41,6 +41,9 @@ This level extends Level 2 by introducing **cone classification** using geometri
   * If ICP converges and the **fitness score** is below a threshold (≈0.0035), the cluster is classified as a cone.
 * **Visualization update:** classified cones are colored **red** in the point cloud for easy identification.
 
+**Challenge faced:**
+A first try for implementing cone classification was again the RANSAC algorithm using `pcl::SACMODEL_CONE`, but it revealed to be a challenge not worth the time, so it has been abandoned in favor of ICP.
+
 **Key result:**
 The pipeline now distinguishes cone-like clusters from generic obstacles by verifying geometric similarity with a reference cone model.
 
@@ -59,3 +62,23 @@ This level extends level 3 by adding **track lines extraction** using **RANSAC**
 The pipeline now detects the sides of the tracks and shows the track borders.
 
 ![Level 4 result](docs/level4.png)
+
+### Level 5 - Odometry
+This level implements **visual odometry** to estimate the transformation between consecutive point cloud frames.
+
+**New Implementations:**
+* **Dual point cloud loading:** the system now accepts two PCD files as input (source and target frames) to perform frame-to-frame registration.
+* **Voxel Grid downsampling** (`pcl::VoxelGrid`) with 0.02m leaf size to reduce computational cost while preserving geometric structure.
+* **Statistical Outlier Removal** to eliminate noise and isolated points that could affect registration accuracy.
+* **ICP registration** (`pcl::IterativeClosestPoint`):
+  * Aligns the source frame to the target frame using point-to-point ICP.
+  * Configured with optimized parameters: 50 max iterations, 0.1m correspondence distance, and convergence thresholds.
+  * Returns a 4×4 transformation matrix (rotation + translation) representing the sensor's ego-motion.
+* **Side-by-side visualization:**
+  * **Left viewport (BEFORE):** shows misaligned clouds (source in red, target in cyan).
+  * **Right viewport (AFTER):** shows aligned clouds (transformed source in green, target in cyan).
+  * Displays fitness score and transformation quality metrics.
+
+**Key result:**
+The pipeline now estimates frame-to-frame transformations, enabling tracking of the vehicle's movement through the environment.
+![Level 5 result](docs/level5.png)
